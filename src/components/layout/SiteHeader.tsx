@@ -1,16 +1,20 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
-import { Menu } from "lucide-react";
+import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
+import { Menu, Search, Sun, Moon, Bookmark } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { useTheme } from "next-themes";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import {
   Sheet,
   SheetContent,
   SheetTrigger,
   SheetTitle,
 } from "@/components/ui/sheet";
+import { SearchPalette } from "./SearchPalette";
 
 const navItems = [
   { label: "Home", href: "/" },
@@ -22,117 +26,162 @@ const navItems = [
   { label: "Literary", href: "/literary" },
   { label: "Sports", href: "/sports" },
   { label: "Archive", href: "/archive" },
+  { label: "About Us", href: "/about" },
 ];
 
-interface DropdownState {
-  isOpen: boolean;
-}
+const isCurrent = (pathname: string | null, href: string) =>
+  href === "/" ? pathname === "/" : !!pathname?.startsWith(href);
 
+const iconButton =
+  "flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-foreground/75 transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+
+/**
+ * The one header: translucent paper that stays at the top and lets the page show through.
+ * It carries the logo, the sections, and the reader tools (search, saved stories, theme).
+ */
 export const SiteHeader = () => {
-  const [open, setOpen] = useState(false);
-  const [dropdownOpen, setDropdownOpen] = useState<DropdownState>({
-    isOpen: false,
-  });
-  const dropdownRef = useRef<HTMLLIElement>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  const { resolvedTheme, setTheme } = useTheme();
+  const pathname = usePathname();
 
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- theme is only known after mount
+  useEffect(() => setMounted(true), []);
+
+  // "/" opens search unless the reader is typing; Ctrl/⌘+K always does.
   useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(event.target as Node)
-      ) {
-        setDropdownOpen({ isOpen: false });
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.key === "k" || e.key === "K") && (e.metaKey || e.ctrlKey)) {
+        e.preventDefault();
+        setSearchOpen(true);
+        return;
       }
+      if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      const typing = !!target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
+      if (typing) return;
+      e.preventDefault();
+      setSearchOpen(true);
     };
-
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
   }, []);
 
+  // resolvedTheme, not theme: with "system" the toggle must flip what the reader actually sees.
+  const dark = mounted && resolvedTheme === "dark";
+
   return (
-    <header className="sticky top-[50px] z-40 bg-background text-foreground border-b border-border">
-      <div className="container flex items-center gap-6 py-4">
-        {/* Logo + wordmark */}
-        <Link
-          href="/"
-          className="flex items-center gap-2 shrink-0"
-          aria-label="Hudyat home"
-        >
-          <Image src="/Hudyat-logo.svg" alt="Hudyat" width={64} height={64} className="h-16 w-auto" />
+    <header
+      className="sticky top-0 z-50 border-b border-border/70 bg-background/80 backdrop-blur-md supports-[backdrop-filter]:bg-background/70"
+      style={{ viewTransitionName: "site-header" }}
+    >
+      <div className="container flex h-16 items-center gap-4 md:h-[72px]">
+        <Link href="/" className="flex shrink-0 items-center gap-3 rounded-md focus-ring" aria-label="Hudyat home">
+          <Image src="/hudyat-wordmark.png" alt="" width={138} height={56} className="h-11 w-auto md:h-14" priority />
+          <span className="hidden border-l border-border pl-3 text-[10px] font-semibold uppercase leading-snug tracking-[0.2em] text-muted-foreground sm:block xl:hidden 2xl:block">
+            New Era University
+            <br />
+            Student Publication
+          </span>
         </Link>
 
-        {/* Desktop nav */}
-        <nav
-          aria-label="Primary"
-          className="hidden lg:flex flex-1 justify-center"
-        >
-          <ul className="flex items-center gap-1">
-            {navItems.map((item) => (
-              <li key={item.label}>
-                <Link
-                  href={item.href}
-                  className="text-sm font-semibold uppercase tracking-wide text-foreground hover:text-primary transition-colors px-3 py-2"
-                >
-                  {item.label}
-                </Link>
-              </li>
-            ))}
-
-            <li>
-              <Link
-                href="/about"
-                className="text-sm font-semibold uppercase tracking-wide text-foreground hover:text-primary transition-colors px-3 py-2"
-              >
-                About Us
-              </Link>
-            </li>
+        <nav aria-label="Primary" className="hidden flex-1 justify-center xl:flex">
+          <ul className="flex items-center">
+            {navItems.map((item) => {
+              const current = isCurrent(pathname, item.href);
+              return (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    aria-current={current ? "page" : undefined}
+                    className={cn(
+                      "rounded-md px-2.5 py-2 text-[13px] font-semibold uppercase tracking-wide transition-colors hover:text-primary focus-ring",
+                      current ? "text-primary" : "text-foreground",
+                    )}
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
         </nav>
 
-        {/* Right cluster */}
-        <div className="ml-auto flex items-center gap-3">
-          {/* Mobile menu */}
-          <Sheet open={open} onOpenChange={setOpen}>
+        <div className="ml-auto flex items-center gap-0.5 xl:ml-0">
+          <button
+            type="button"
+            onClick={() => setSearchOpen(true)}
+            aria-haspopup="dialog"
+            aria-keyshortcuts="/ Control+K Meta+K"
+            aria-label="Search stories"
+            className={cn(iconButton, "lg:w-auto lg:gap-2 lg:rounded-full lg:border lg:border-border lg:px-3.5 lg:text-sm")}
+          >
+            <Search className="h-4 w-4" aria-hidden />
+            <span className="hidden lg:inline">Search</span>
+            <kbd className="hidden rounded border border-border px-1.5 font-sans text-[11px] leading-5 text-muted-foreground lg:inline">
+              /
+            </kbd>
+          </button>
+
+          <Link href="/saved" aria-label="Saved stories" className={iconButton}>
+            <Bookmark className="h-4 w-4" aria-hidden />
+          </Link>
+
+          <button
+            type="button"
+            className={iconButton}
+            aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}
+            onClick={() => setTheme(dark ? "light" : "dark")}
+          >
+            {/* A new key remounts the icon so it turns in on every switch. */}
+            {dark ? (
+              <Sun key="sun" className="h-4 w-4 animate-in spin-in-90 fade-in duration-300" aria-hidden />
+            ) : (
+              <Moon key="moon" className="h-4 w-4 animate-in spin-in-90 fade-in duration-300" aria-hidden />
+            )}
+          </button>
+
+          <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
             <SheetTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="lg:hidden h-10 w-10"
-                aria-label="Open menu"
-              >
-                <Menu className="h-5 w-5" />
+              <Button variant="ghost" size="icon" className="h-11 w-11 xl:hidden" aria-label="Open menu">
+                <Menu className="h-5 w-5" aria-hidden />
               </Button>
             </SheetTrigger>
             <SheetContent side="right">
-              <SheetTitle className="font-display text-2xl text-foreground">
-                Hudyat
-              </SheetTitle>
-              <ul className="mt-6 flex flex-col gap-1">
-                {navItems.map((item) => (
-                  <li key={item.label}>
-                    <Link
-                      href={item.href}
-                      onClick={() => setOpen(false)}
-                      className="block px-3 py-3 text-base font-medium rounded-md hover:bg-muted hover:text-primary transition-colors"
-                    >
-                      {item.label}
-                    </Link>
-                  </li>
-                ))}
-                <li>
-                  <Link
-                    href="/about"
-                    onClick={() => setOpen(false)}
-                    className="block px-3 py-3 text-base font-medium rounded-md hover:bg-muted hover:text-primary transition-colors"
-                  >
-                    About Us
-                  </Link>
-                </li>
-              </ul>
+              <SheetTitle className="font-display text-2xl text-foreground">Hudyat</SheetTitle>
+              <nav aria-label="Primary">
+                <ul className="mt-6 flex flex-col gap-1">
+                  {navItems.map((item, i) => {
+                    const current = isCurrent(pathname, item.href);
+                    return (
+                      <li
+                        key={item.href}
+                        className="animate-in fade-in slide-in-from-right-2 fill-mode-both duration-300"
+                        style={{ animationDelay: `${60 + i * 30}ms` }}
+                      >
+                        <Link
+                          href={item.href}
+                          onClick={() => setMenuOpen(false)}
+                          aria-current={current ? "page" : undefined}
+                          className={cn(
+                            "block px-3 py-3 text-base font-medium rounded-md hover:bg-muted hover:text-primary transition-colors focus-ring",
+                            current && "text-primary",
+                          )}
+                        >
+                          {item.label}
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </nav>
             </SheetContent>
           </Sheet>
         </div>
       </div>
+
+      <SearchPalette open={searchOpen} onOpenChange={setSearchOpen} />
     </header>
   );
 };
