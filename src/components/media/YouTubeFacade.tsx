@@ -14,6 +14,8 @@ export interface YouTubeFacadeProps {
   children?: React.ReactNode;
   autoplayOnActivate?: boolean;
   playButtonSize?: "sm" | "md" | "lg";
+  /** Start with the player loaded, e.g. when the reader already chose this video elsewhere. */
+  initiallyActivated?: boolean;
 }
 
 const sizeClasses = {
@@ -38,8 +40,9 @@ export const YouTubeFacade = ({
   children,
   autoplayOnActivate = true,
   playButtonSize = "md",
+  initiallyActivated = false,
 }: YouTubeFacadeProps) => {
-  const [activated, setActivated] = useState(false);
+  const [activated, setActivated] = useState(initiallyActivated);
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const labelId = useId();
 

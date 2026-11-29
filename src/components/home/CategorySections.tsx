@@ -1,8 +1,10 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { FeatureRowCard } from "@/components/home/FeatureRowCard";
+import { SectionHeading, sectionActionClass } from "@/components/home/SectionHeading";
 import { getHomepageCategoryGrids } from "@/data/contents";
 import type { NormalizedContent } from "@/data/contents";
+import { hasRealImage } from "@/lib/images";
 
 const categoryConfig = [
   { key: "features", title: "Feature", eyebrow: "In Depth", href: "/feature" },
@@ -13,84 +15,76 @@ const categoryConfig = [
 ] as const;
 
 const CategorySection = ({
+  id,
   title,
   eyebrow,
   href,
   items,
 }: {
+  id: string;
   title: string;
   eyebrow: string;
   href: string;
   items: NormalizedContent[];
 }) => {
-  const sorted = [...items].sort((a, b) => {
-    const aHasImage = !!a.image?.trim();
-    const bHasImage = !!b.image?.trim();
-    return Number(bHasImage) - Number(aHasImage);
-  });
+  const sorted = [...items].sort((a, b) => Number(hasRealImage(b.image)) - Number(hasRealImage(a.image)));
+  if (sorted.length === 0) return null;
 
   const firstTwo = sorted.slice(0, 2);
   const lastOne = sorted.slice(2, 3);
 
   return (
-    <section className="space-y-6">
-      <div className="flex items-end justify-between gap-4 border-b-2 border-primary pb-2 mb-5">
-        <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.25em] text-muted-foreground">
-            {eyebrow}
-          </p>
-          <h2 className="font-display text-2xl md:text-3xl font-bold leading-tight text-foreground">
-            {title}
-          </h2>
-        </div>
-        {sorted.length > 2 && (
-          <Link
-            href={href}
-            className="shrink-0 pb-1 inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-primary hover:opacity-70 transition-opacity"
-          >
-            View All <ArrowRight className="h-3 w-3" />
-          </Link>
-        )}
-      </div>
+    <section aria-labelledby={id} className="space-y-6">
+      <SectionHeading
+        id={id}
+        eyebrow={eyebrow}
+        title={title}
+        action={
+          sorted.length > 2 && (
+            <Link href={href} className={sectionActionClass}>
+              View All <ArrowRight className="h-3 w-3" aria-hidden />
+            </Link>
+          )
+        }
+      />
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {firstTwo.map((item, i) => (
-          <FeatureRowCard key={item.id} s={item} index={i} />
+        {firstTwo.map((item) => (
+          <FeatureRowCard key={item.id} s={item} />
         ))}
       </div>
-      <div className="space-y-6">
-        {lastOne.map((item, i) => (
-          <FeatureRowCard
-            key={item.id}
-            s={item}
-            index={i + 2}
-            hideImage={!item.image?.trim()}
-          />
-        ))}
-      </div>
+      {lastOne.length > 0 && (
+        <div className="space-y-6">
+          {lastOne.map((item) => (
+            <FeatureRowCard key={item.id} s={item} />
+          ))}
+        </div>
+      )}
     </section>
   );
 };
 
-export async function CategorySections() {
-  const grids = await getHomepageCategoryGrids();
+/**
+ * One block per section. `excludeIds` are stories already shown higher on the page, so each
+ * story appears once (which the photo morph also needs: one view-transition name per slug).
+ */
+export async function CategorySections({ excludeIds = [] }: { excludeIds?: string[] }) {
+  const grids = await getHomepageCategoryGrids(6);
+  const shown = new Set(excludeIds);
 
   return (
     <div className="space-y-16">
       <div className="pb-4">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.25em] text-muted-foreground">
-          Browse
-        </p>
-        <h2 className="font-display text-4xl md:text-5xl font-black text-foreground">
-          Categories
-        </h2>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.25em] text-muted-foreground">Browse</p>
+        <h2 className="font-display text-4xl md:text-5xl font-black text-foreground">Categories</h2>
       </div>
       {categoryConfig.map(({ key, title, eyebrow, href }) => (
         <CategorySection
           key={key}
+          id={`section-${key}`}
           title={title}
           eyebrow={eyebrow}
           href={href}
-          items={grids[key]}
+          items={grids[key].filter((s) => !shown.has(s.id)).slice(0, 3)}
         />
       ))}
     </div>
