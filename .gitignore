@@ -37,6 +37,10 @@ yarn-error.log*
 # vercel
 .vercel
 
+# TLS certs and keys (mounted from /etc/hudyat/nginx-certs on the host)
+nginx-certs/
+*.key
+
 # personal files
 public/images/*.pdf
 public/images/Screenshot*
