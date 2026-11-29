@@ -1,6 +1,9 @@
 import type { MetadataRoute } from "next"
+import { getSitemapArticles } from "@/data/contents"
+import { getAllTags } from "@/data/tags"
+import { SITE_URL } from "@/lib/site"
 
-const BASE_URL = "https://hudyat.com"
+export const revalidate = 3600
 
 const staticRoutes = [
   "/",
@@ -12,13 +15,22 @@ const staticRoutes = [
   "/literary",
   "/sports",
   "/newsroom",
+  "/archive",
 ]
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  return staticRoutes.map((route) => ({
-    url: `${BASE_URL}${route}`,
-    lastModified: new Date(),
-    changeFrequency: route === "/" ? "daily" : "weekly",
-    priority: route === "/" ? 1 : 0.8,
-  }))
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const [articles, tags] = await Promise.all([getSitemapArticles(), getAllTags()])
+
+  return [
+    ...staticRoutes.map((route) => ({
+      url: `${SITE_URL}${route}`,
+      changeFrequency: route === "/" ? ("daily" as const) : ("weekly" as const),
+      priority: route === "/" ? 1 : 0.8,
+    })),
+    ...articles.map((a) => ({
+      url: `${SITE_URL}/article/${a.slug}`,
+      ...(a.date ? { lastModified: new Date(a.date) } : {}),
+    })),
+    ...tags.map((t) => ({ url: `${SITE_URL}/tag/${t.slug}` })),
+  ]
 }

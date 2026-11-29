@@ -10,8 +10,8 @@ export const LoadingFlip = ({
 }) => (
   <>
     <div
-      aria-busy="true"
-      aria-live="polite"
+      role="status"
+      aria-label="Loading"
       className={cn(
         "flex flex-col items-center justify-center gap-4",
         className,
@@ -24,12 +24,10 @@ export const LoadingFlip = ({
         }}
       >
         <Image
-          src="/Hudyat-logo.svg"
-          alt="Loading"
+          src="/hudyat-wordmark.png"
+          alt=""
           width={size}
-          height={size}
-          style={{ width: size, height: size }}
-          className="w-auto"
+          height={Math.round(size / 2.47)}
         />
       </div>
       <div className="mt-4 h-1 w-72 overflow-hidden rounded-full bg-muted">

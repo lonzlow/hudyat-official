@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import Image from "next/image"
 
 function FadeUp({
   children,
@@ -30,10 +31,13 @@ export default function AboutPage() {
     <>
       {/* ── Hero Banner ── */}
       <div className="w-full h-72 sm:h-80 md:h-96 relative bg-primary overflow-hidden">
-        <img
+        <Image
           src="/images/hudyat_staff.png"
           alt="Hudyat Staff"
-          className="w-full h-full object-cover object-center"
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover object-center"
         />
         <div className="absolute inset-0 bg-gradient-to-r from-black/20 via-black/55 to-black/85" />
 
@@ -46,9 +50,11 @@ export default function AboutPage() {
             className="flex-shrink-0 hidden sm:block"
             style={{ animation: "heroFadeIn 0.8s ease 0.1s both" }}
           >
-            <img
-              src="/Hudyat-logo.svg"
+            <Image
+              src="/hudyat-wordmark.png"
               alt="Hudyat Logo"
+              width={356}
+              height={144}
               className="h-20 sm:h-24 md:h-28 lg:h-36 w-auto"
             />
           </div>
