@@ -140,12 +140,12 @@ export const HeroCarousel = ({ slides = [] }: { slides?: NormalizedContent[] }) 
                 className="flex h-11 items-center px-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white rounded"
               >
                 <span
-                  className={`relative block h-1.5 overflow-hidden rounded-full bg-white/30 transition-all ${i === index ? "w-10" : "w-5"}`}
+                  className={`relative block h-1.5 overflow-hidden rounded-full bg-white/30 transition-[width] duration-300 ease-out ${i === index ? "w-10" : "w-5"}`}
                 >
                   {i === index && (
                     <span
                       key={index}
-                      className={`absolute inset-y-0 left-0 bg-primary ${!paused ? "animate-[hero-progress_6s_linear_forwards]" : "w-full"}`}
+                      className={`absolute inset-0 origin-left bg-primary ${!paused ? "animate-[hero-progress_6s_linear_forwards]" : ""}`}
                     />
                   )}
                 </span>

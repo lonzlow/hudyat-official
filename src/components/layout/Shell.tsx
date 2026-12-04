@@ -4,6 +4,7 @@ import { DateStrip } from "./DateStrip";
 import { SiteFooter } from "./SiteFooter";
 import { getAllContents } from "@/data/contents";
 import type { TickerHeadline } from "./HeadlinesTicker";
+import { RouteTrail } from "./RouteTrail";
 
 interface ShellProps {
   children: ReactNode;
@@ -32,6 +33,7 @@ export const Shell = async ({ children }: ShellProps) => {
         Skip to content
       </a>
       <SiteHeader />
+      <RouteTrail />
       <DateStrip headlines={headlines} />
       <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
         {children}

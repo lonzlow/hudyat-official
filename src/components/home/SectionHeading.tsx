@@ -18,7 +18,7 @@ interface SectionHeadingProps {
  */
 export const SectionHeading = ({ eyebrow, title, action, id, icon, size = "md" }: SectionHeadingProps) => (
   <div className="relative mb-5 flex items-end justify-between gap-4 border-b border-foreground/15 pb-2">
-    <span aria-hidden className="absolute -bottom-px left-0 h-[3px] w-14 bg-hudyat-gold" />
+    <span aria-hidden className="rule-draw absolute -bottom-px left-0 h-[3px] w-14 bg-hudyat-gold" />
     <div>
       {eyebrow && (
         <p className="text-[11px] font-semibold uppercase tracking-[0.25em] text-muted-foreground">{eyebrow}</p>

@@ -203,7 +203,7 @@ Inside both:
 - **Dek:** two lines, 14px, relaxed leading, muted.
 - **Footer:** the byline, linked to the author page; "Read · N min" in Geist Mono 11px, where "Read" darkens on hover; then the bookmark. The name is never truncated: when it needs the room, "Read" and the bookmark drop together to a right-aligned second line.
 
-The photo zooms to 1.04 over 500ms on hover (motion-safe only). Stories without a photo show the campus placeholder, `/images/home.webp`, in full colour with the section name in a small Playfair tag at the bottom left (`CardPhoto`), so neighbouring cards don't look alike. No overlay or greyscale: it reads as locked. Real photos carry no tag. There's no shadow: on hover the border darkens slightly. The whole card is one link through a stretched title link. The byline and the bookmark sit above it at `z-10`.
+The photo zooms to 1.04 over 500ms on hover (motion-safe only). Stories without a photo show the campus placeholder, `/images/home.webp`, in full colour with the section name in a small Playfair tag at the bottom left (`CardPhoto`), so neighbouring cards don't look alike. No overlay or greyscale: it reads as locked. Real photos carry no tag. The tag is also left off where the meta line already names the section (Latest, Saved, Archive), so the same name never appears twice on one card. There's no shadow: on hover the border darkens slightly. The whole card is one link through a stretched title link. The byline and the bookmark sit above it at `z-10`.
 
 ## Motion
 

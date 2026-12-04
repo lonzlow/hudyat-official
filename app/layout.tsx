@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import { Inter, Playfair_Display, Geist_Mono } from "next/font/google"
+import Image from "next/image"
 import { ThemeProvider } from "next-themes"
 import { Toaster as Sonner } from "@/components/ui/sonner"
 import { TooltipProvider } from "@/components/ui/tooltip"
@@ -64,8 +65,22 @@ export default function RootLayout({
               'try{var s=localStorage.getItem("hudyat:text-size");if(s==="large"||s==="larger")document.documentElement.dataset.textSize=s}catch(e){}',
           }}
         />
+        {/* First-visit intro: on the homepage only, once per browser session, mark <html> before first
+            paint so the curtain in <body> shows (CSS in globals.css). A tap, key or scroll removes it;
+            the timeout cleans it up after the 640ms lift. Shared article links never see it. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              'try{var d=document.documentElement;if(location.pathname==="/"&&!sessionStorage.getItem("hudyat:intro")){sessionStorage.setItem("hudyat:intro","1");d.setAttribute("data-intro","");var ev=["pointerdown","keydown","wheel","touchmove"],end=function(){d.removeAttribute("data-intro");ev.forEach(function(n){removeEventListener(n,end)})};ev.forEach(function(n){addEventListener(n,end,{passive:true})});setTimeout(end,900)}}catch(e){}',
+          }}
+        />
       </head>
       <body suppressHydrationWarning className={`${inter.variable} ${playfair.variable} ${geistMono.variable} font-sans antialiased`}>
+        <div aria-hidden className="intro-curtain">
+          {/* Optimized and preloaded like the header logo; the raw PNG is 380 KB. */}
+          <Image src="/hudyat-wordmark.png" alt="" width={198} height={80} priority />
+          <span className="intro-rule" />
+        </div>
         <ThemeProvider
           attribute="class"
           defaultTheme="light"

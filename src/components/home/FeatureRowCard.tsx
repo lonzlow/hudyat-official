@@ -28,14 +28,14 @@ export const FeatureRowCard = ({ s, headingAs: Heading = "h3", showSection = fal
 
   const photo = (
     <div className="relative h-48 w-full overflow-hidden bg-muted md:h-full md:min-h-[11rem]">
-      <CardPhoto image={s.image} typeId={s.typeId} sizes="(max-width: 768px) 100vw, 33vw" />
+      <CardPhoto image={s.image} typeId={s.typeId} sizes="(max-width: 768px) 100vw, 33vw" showTag={!showSection} />
     </div>
   );
 
   return (
     <article
       className={cn(
-        "group relative overflow-hidden rounded-lg border border-border bg-card transition-colors duration-200",
+        "card-press group relative overflow-hidden rounded-lg border border-border bg-card",
         "hover:border-foreground/25",
         "focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 focus-within:ring-offset-background",
       )}

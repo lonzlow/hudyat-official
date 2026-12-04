@@ -10,6 +10,9 @@ export interface SavedItem {
 
 export const SAVED_KEY = "hudyat:saved";
 
+/** Window event fired when the reader saves a story, so the header's Saved icon can nudge. */
+export const SAVED_ADDED_EVENT = "hudyat:saved-added";
+
 // shortcut: on-device list capped at 100 entries; move to an account-backed list if readers ask for sync across devices.
 export const SAVED_MAX = 100;
 

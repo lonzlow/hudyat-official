@@ -30,12 +30,12 @@ export const StoryTile = ({
 
   const photo = (
     <div className="relative aspect-video w-full overflow-hidden rounded-[10px] border border-border bg-muted">
-      <CardPhoto image={story.image} typeId={story.typeId} sizes={sizes} />
+      <CardPhoto image={story.image} typeId={story.typeId} sizes={sizes} showTag={!showSection} />
     </div>
   );
 
   return (
-    <article className="group relative flex h-full flex-col">
+    <article className="card-press group relative flex h-full flex-col">
       {real ? (
         <ViewTransition name={`photo-${story.slug}`} share="morph">
           {photo}

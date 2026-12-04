@@ -1,5 +1,6 @@
 import 'server-only'
 import { cache } from 'react'
+import { unstable_cache } from 'next/cache'
 import { createServerClient } from '@/lib/supabase/server'
 import { escapeLike } from '@/lib/escape-like'
 import { PLACEHOLDER_IMAGE } from '@/lib/images'
@@ -31,6 +32,10 @@ export interface NormalizedContentFull extends NormalizedContent {
   type_id: number
 }
 
+/** A date the browser and feeds can parse, else null ("invalid" would crash toISOString on the article page). */
+export const cleanDate = (d: string | null | undefined): string | null =>
+  d && !Number.isNaN(Date.parse(d)) ? d : null
+
 export function mapRow(item: ContentRow, defaultAuthor?: string): NormalizedContent {
   const rawAuthor = item.authors
   const rawImages = item.images
@@ -39,7 +44,7 @@ export function mapRow(item: ContentRow, defaultAuthor?: string): NormalizedCont
     title: item.title,
     slug: item.slug,
     excerpt: item.excerpt || null,
-    date: item.date || null,
+    date: cleanDate(item.date),
     author: rawAuthor?.author_name || defaultAuthor || 'Hudyat Staff',
     authorId: rawAuthor?.author_name ? item.author_id ?? null : null,
     image: rawImages?.image_link || PLACEHOLDER_IMAGE,
@@ -91,6 +96,8 @@ export async function getContentsByType(
   const { data, count, error } = await query
     .order('date', NEWEST_FIRST)
     .range(from, from + pageSize - 1)
+  // PGRST103: a page past the last one. That is an empty list, not a failure.
+  if (error?.code === 'PGRST103') return { data: [], count: null }
   if (error) throw error
 
   return {
@@ -129,16 +136,19 @@ export async function searchContents(
   opts?: { limit?: number; defaultAuthor?: string }
 ): Promise<NormalizedContent[]> {
   const supabase = createServerClient()
-  const data = orThrow(
-    await supabase
-      .from('contents')
-      .select(DEFAULT_SELECT)
-      .ilike('title', `%${escapeLike(q.slice(0, 100))}%`)
-      .order('date', NEWEST_FIRST)
-      .limit(opts?.limit ?? 20)
-  )
+  const pattern = `%${escapeLike(q.slice(0, 100))}%`
+  const limit = opts?.limit ?? 20
+  const matching = (column: 'title' | 'excerpt') =>
+    supabase.from('contents').select(DEFAULT_SELECT).ilike(column, pattern).order('date', NEWEST_FIRST).limit(limit)
+  // Headline matches come first, then summary matches; each group is newest first.
+  const [titles, excerpts] = await Promise.all([matching('title'), matching('excerpt')])
+  const rows = [...(orThrow(titles) || []), ...(orThrow(excerpts) || [])]
+  const unique = new Map<number, (typeof rows)[number]>()
+  for (const row of rows) if (!unique.has(row.content_id)) unique.set(row.content_id, row)
 
-  return (data || []).map((item) => mapRow(item as unknown as ContentRow, opts?.defaultAuthor))
+  return [...unique.values()]
+    .slice(0, limit)
+    .map((item) => mapRow(item as unknown as ContentRow, opts?.defaultAuthor))
 }
 
 export { SECTION_NAMES as TYPE_MAP } from '@/lib/sections'
@@ -191,7 +201,7 @@ export async function getSitemapArticles(): Promise<{ slug: string; date: string
   const data = orThrow(
     await supabase.from('contents').select('slug, date').order('date', NEWEST_FIRST).limit(5000)
   )
-  return data ?? []
+  return (data ?? []).map((r) => ({ slug: r.slug, date: cleanDate(r.date) }))
 }
 
 export async function getRelatedArticles(
@@ -215,13 +225,18 @@ export async function getRelatedArticles(
 
 // Every story, newest first; undated stories come last (NEWEST_FIRST). The archive groups them in the page.
 // shortcut: one query capped at 1000 stories; add paging before the archive passes that size.
-export async function getArchiveStories(): Promise<NormalizedContent[]> {
-  const supabase = createServerClient()
-  const data = orThrow(
-    await supabase.from('contents').select(DEFAULT_SELECT).order('date', NEWEST_FIRST).limit(1000)
-  )
-  return (data || []).map((item) => mapRow(item as unknown as ContentRow))
-}
+// unstable_cache: the archive reads every story's text, so it is refetched at most once a minute.
+export const getArchiveStories = unstable_cache(
+  async (): Promise<NormalizedContent[]> => {
+    const supabase = createServerClient()
+    const data = orThrow(
+      await supabase.from('contents').select(DEFAULT_SELECT).order('date', NEWEST_FIRST).limit(1000)
+    )
+    return (data || []).map((item) => mapRow(item as unknown as ContentRow))
+  },
+  ['archive-stories'],
+  { revalidate: 60 },
+)
 
 export async function getHomepageCategoryGrids(limit = 3): Promise<Record<string, NormalizedContent[]>> {
   const grid = (typeId: number) => getContentsByType(typeId, { limit, withCount: false })

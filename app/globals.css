@@ -286,6 +286,101 @@ html[data-text-size="larger"] .article-body { --article-size: 1.5rem; }
   animation: pop 260ms var(--ease-out-expo);
 }
 
+/* ─── First-visit intro (homepage only) ──────────────────────────────────────
+   app/layout.tsx sets html[data-intro] before first paint, once per session, on "/" only.
+   The page renders underneath; the curtain holds 220ms, then lifts. Any tap, key or scroll
+   removes it at once. Without data-intro the curtain is display:none. */
+.intro-curtain {
+  display: none;
+}
+html[data-intro] .intro-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  background: hsl(var(--background));
+  pointer-events: none;
+  animation: intro-lift 420ms cubic-bezier(0.32, 0.72, 0, 1) 220ms forwards;
+}
+html[data-intro] .intro-curtain img {
+  animation: intro-mark 300ms var(--ease-out-expo) both;
+}
+.intro-rule {
+  display: block;
+  height: 3px;
+  width: 4rem;
+  border-radius: 9999px;
+  background: hsl(var(--primary));
+  transform-origin: left;
+}
+html[data-intro] .intro-rule {
+  animation: intro-rule 320ms var(--ease-out-expo) 60ms both;
+}
+@keyframes intro-lift {
+  to { transform: translateY(-100%); }
+}
+@keyframes intro-mark {
+  from { opacity: 0; transform: scale(0.96); }
+}
+@keyframes intro-rule {
+  from { transform: scaleX(0); }
+}
+
+/* ─── Theme switch: the new theme grows as a circle from the toggle ─────────
+   SiteHeader adds .theme-reveal for the length of one view transition. Named elements
+   (header, story photos) join the root snapshot so the whole page is revealed at once. */
+html.theme-reveal::view-transition-old(root),
+html.theme-reveal::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html.theme-reveal body * {
+  view-transition-name: none !important;
+}
+
+/* ─── Story cards: press feedback ────────────────────────────────────────── */
+.card-press {
+  transition: transform 120ms ease-out, border-color 200ms ease;
+}
+/* Not when the press is on the card's own bookmark button. */
+.card-press:active:not(:has(button:active)) {
+  transform: scale(0.99);
+}
+
+/* ─── Card photos: fade in when they finish loading ──────────────────────────
+   CardPhoto marks only images still loading after hydration, so server-painted
+   photos never disappear. */
+.photo-fade {
+  transition: opacity 250ms ease-out, transform 500ms ease-out;
+}
+.photo-fade[data-loading] {
+  opacity: 0;
+}
+
+/* ─── Section rule: the gold bar draws in as the heading scrolls into view ──
+   Scroll-driven, so it needs no script; browsers without view timelines show it drawn. */
+@supports (animation-timeline: view()) {
+  .rule-draw {
+    transform-origin: left;
+    animation: rule-draw linear both;
+    animation-timeline: view();
+    animation-range: entry 20% cover 35%;
+  }
+}
+@keyframes rule-draw {
+  from { transform: scaleX(0); }
+}
+
+/* ─── Archive year chips: the red pill slides to the chosen year ─────────── */
+.year-pill {
+  transition: transform 260ms var(--ease-out-expo), width 260ms var(--ease-out-expo),
+    height 260ms var(--ease-out-expo);
+}
+
 /* ─── Reduced motion ─────────────────────────────────────────────────────────
    Fewer, gentler animations, not none: movement and scale go, opacity and colour
    feedback stay so state changes remain legible. */
@@ -349,4 +444,25 @@ html[data-text-size="larger"] .article-body { --article-size: 1.5rem; }
   ::view-transition-group(*) {
     animation-duration: 0s !important;
   }
+
+  /* Intro curtain fades instead of lifting; pressed cards, the section rule and the
+     archive pill stay still. (The theme reveal is skipped in SiteHeader.) */
+  html[data-intro] .intro-curtain {
+    animation: intro-fade 150ms ease 220ms forwards;
+  }
+  html[data-intro] .intro-curtain img,
+  html[data-intro] .intro-rule,
+  .rule-draw {
+    animation: none;
+  }
+  .card-press:active:not(:has(button:active)) {
+    transform: none;
+  }
+  .year-pill {
+    transition: none;
+  }
+}
+
+@keyframes intro-fade {
+  to { opacity: 0; }
 }

@@ -11,6 +11,12 @@ export function isHtmlBody(raw: string | null | undefined): raw is string {
   return typeof raw === 'string' && HTML_BODY.test(raw)
 }
 
+// Markers such as "[1.1]" were left in some bodies by the document they were pasted from. They are not
+// footnotes, so readers should never see them. A marker between two words becomes one space.
+export function stripSourceMarkers(text: string | null): string | null {
+  return text === null ? null : text.replace(/ ?\[\d+\.\d+\] ?/g, (m) => (/^\s|\s$/.test(m) ? ' ' : '')).trim()
+}
+
 // The CMS sanitizes what it shows to staff, but the public site must not trust that: this runs on the
 // server, on every request, and keeps only what the editor can produce.
 export function sanitizeBodyHtml(html: string): string {

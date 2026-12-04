@@ -89,10 +89,8 @@ export const SiteFooter = () => {
 
       <div className="border-t border-banner-muted">
         <div className="container py-4 flex flex-col md:flex-row items-center justify-between gap-2 text-xs opacity-80">
-          <p>
-            &copy; {new Date().getFullYear()} Hudyat &middot; The Official Student Publication of New Era
-            University
-          </p>
+          {/* One string: JSX dropped the space after the year when it sat beside an expression. */}
+          <p>{`© ${new Date().getFullYear()} Hudyat · The Official Student Publication of New Era University`}</p>
         </div>
       </div>
     </footer>

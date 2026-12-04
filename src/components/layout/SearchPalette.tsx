@@ -4,9 +4,10 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { ArrowRight, Loader2 } from "lucide-react";
+import { ArrowRight, Loader2, X } from "lucide-react";
 import { DialogOverlay, DialogPortal, DialogTitle } from "@/components/ui/dialog";
 import { Command, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
+import { cn } from "@/lib/utils";
 import { hasRealImage } from "@/lib/images";
 import { SECTION_NAMES } from "@/lib/sections";
 
@@ -20,11 +21,20 @@ interface SearchResult {
 }
 
 /**
- * Instant search: opens from the utility bar, "/" or Ctrl/⌘+K. Results come from /api/search
- * (headline matches), with arrow-key navigation and Enter to open. Sits near the top on phones
- * so the on-screen keyboard never covers the results.
+ * Instant search: opens from the header, "/" or Ctrl/⌘+K. Results come from /api/search (title and
+ * summary matches), with arrow-key navigation, Enter to open, and a close button or Escape to leave.
+ * Sits near the top on phones so the on-screen keyboard never covers the results.
  */
-export const SearchPalette = ({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) => {
+export const SearchPalette = ({
+  open,
+  onOpenChange,
+  instant = false,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  /** Opened from the keyboard: no open or close animation. */
+  instant?: boolean;
+}) => {
   const router = useRouter();
   const [q, setQ] = useState("");
   const [results, setResults] = useState<SearchResult[]>([]);
@@ -67,19 +77,28 @@ export const SearchPalette = ({ open, onOpenChange }: { open: boolean; onOpenCha
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <DialogPortal>
-        <DialogOverlay />
+        <DialogOverlay className={instant ? "!animate-none" : undefined} />
         <DialogPrimitive.Content
           aria-describedby={undefined}
-          className="fixed inset-x-2 top-2 z-50 mx-auto max-w-xl overflow-hidden rounded-lg border bg-popover text-popover-foreground shadow-lg duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-top-2 sm:top-[12vh]"
+          className={cn(
+            "fixed inset-x-2 top-2 z-50 mx-auto max-w-xl overflow-hidden rounded-lg border bg-popover text-popover-foreground shadow-lg duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-top-2 sm:top-[12vh]",
+            instant && "!animate-none",
+          )}
         >
           <DialogTitle className="sr-only">Search Hudyat</DialogTitle>
+          <DialogPrimitive.Close
+            aria-label="Close search"
+            className="absolute right-1 top-1 z-10 flex h-11 w-11 items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <X className="h-4 w-4" aria-hidden />
+          </DialogPrimitive.Close>
           <Command shouldFilter={false} label="Search Hudyat" className="rounded-none">
-            {/* text-base: iOS Safari zooms into inputs smaller than 16px. */}
-            <CommandInput value={q} onValueChange={setQ} placeholder="Search stories…" className="h-14 text-base" />
+            {/* text-base: iOS Safari zooms into inputs smaller than 16px. pr-12 keeps text clear of the close button. */}
+            <CommandInput value={q} onValueChange={setQ} placeholder="Search stories…" className="h-14 pr-12 text-base" />
             <CommandList className="max-h-[min(60vh,28rem)]">
               {!query && (
                 <p className="px-4 py-6 text-sm text-muted-foreground">
-                  Search every Hudyat headline. Tip: press{" "}
+                  Search every Hudyat story. Tip: press{" "}
                   <kbd className="rounded border px-1.5 font-sans text-xs">/</kbd> on any page to start.
                 </p>
               )}
@@ -92,7 +111,7 @@ export const SearchPalette = ({ open, onOpenChange }: { open: boolean; onOpenCha
 
               {query && !loading && results.length === 0 && (
                 <p className="px-4 py-6 text-sm text-muted-foreground" role="status">
-                  No headlines match &ldquo;{query}&rdquo;. Try fewer or different words.
+                  No stories match &ldquo;{query}&rdquo;. Try fewer or different words.
                 </p>
               )}
 

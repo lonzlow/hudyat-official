@@ -23,6 +23,8 @@ jobs:
       run: npm run lint
     - name: Typecheck
       run: npx tsc --noEmit
+    - name: Test
+      run: npm test
 
   build-and-push:
     if: github.event_name == 'push'
@@ -75,3 +77,5 @@ jobs:
             aws ecr get-login-password --region ap-southeast-2 | docker login --username AWS --password-stdin 143629080340.dkr.ecr.ap-southeast-2.amazonaws.com
             docker compose pull
             ./fetch-secrets.sh
+            # Fail the deploy if the new container does not answer; nginx on port 80 proxies to it.
+            curl -fsS --retry 6 --retry-delay 5 -o /dev/null http://localhost/

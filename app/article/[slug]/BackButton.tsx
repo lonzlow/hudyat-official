@@ -2,13 +2,14 @@
 
 import { ArrowLeft } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { readTrail } from "@/components/layout/RouteTrail";
 
-export function BackButton() {
+/** Goes back only when an earlier in-site page is on the trail; otherwise opens the fallback (the section). */
+export function BackButton({ fallback = "/news" }: { fallback?: string }) {
   const router = useRouter();
-  // Shared-link arrivals have no in-site history, so back() would leave the site.
   const goBack = () => {
-    if (window.history.length > 1) router.back();
-    else router.push("/news");
+    if (readTrail().length > 1) router.back();
+    else router.push(fallback);
   };
   return (
     <button

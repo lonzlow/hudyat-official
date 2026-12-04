@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Bookmark } from "lucide-react";
 import { toast } from "sonner";
 import { useSaved } from "@/hooks/use-saved";
-import type { SavedItem } from "@/lib/saved";
+import { SAVED_ADDED_EVENT, type SavedItem } from "@/lib/saved";
 import { cn } from "@/lib/utils";
 
 interface BookmarkButtonProps {
@@ -32,6 +32,7 @@ export const BookmarkButton = ({ item, className }: BookmarkButtonProps) => {
         const nowSaved = toggle(item);
         setPresses((n) => n + 1);
         if (nowSaved) {
+          window.dispatchEvent(new Event(SAVED_ADDED_EVENT));
           toast("Saved for later", {
             description: "Find it any time under Saved.",
             action: { label: "View saved", onClick: () => router.push("/saved") },
