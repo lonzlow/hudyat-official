@@ -37,6 +37,10 @@ yarn-error.log*
 # vercel
 .vercel
 
+# TLS certs and keys (mounted from /etc/hudyat/nginx-certs on the host)
+nginx-certs/
+*.key
+
 # personal files
 public/images/*.pdf
 public/images/Screenshot*
@@ -44,3 +48,8 @@ public/images/Screenshot*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local tool folders (editor and agent state, never shipped)
+.claude/
+.impeccable/
+.playwright-mcp/

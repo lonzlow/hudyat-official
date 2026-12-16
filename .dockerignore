@@ -33,3 +33,9 @@
 **/dist
 LICENSE
 README.md
+**/nginx-certs
+**/*.key
+.claude
+.impeccable
+.playwright-mcp
+docs

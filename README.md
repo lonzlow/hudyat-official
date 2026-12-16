@@ -9,8 +9,38 @@ The official digital student publication of New Era University. A modern content
 - **Styling:** [Tailwind CSS 3](https://tailwindcss.com/)
 - **UI Components:** [shadcn/ui](https://ui.shadcn.com/) (Radix UI primitives)
 - **Database:** [Supabase](https://supabase.com/) (PostgreSQL + Auth)
+- **Deployment:** Docker + Docker Compose, Nginx (reverse proxy), AWS (EC2, Route 53, CloudFront, IAM, SSM, CloudWatch, SNS, ECR), GitHub Actions CI/CD
 - **Fonts:** Inter & Playfair Display (Google Fonts)
 - **Theme:** Light/Dark mode via [next-themes](https://github.com/pacocoursey/next-themes)
+
+## Architecture
+
+```mermaid
+flowchart LR
+    User(["User / Browser"]) -->|"HTTPS"| Route53["Route 53<br/>hudyat.online"]
+    Route53 -->|"DNS"| CloudFront["CloudFront<br/>CDN + ACM TLS<br/>caches /_next/static/*"]
+    CloudFront -->|"HTTP"| Nginx["Nginx<br/>reverse proxy"]
+    Nginx -->|"proxy :3000"| Next["Next.js<br/>Docker container"]
+    Next -->|"HTTPS"| Supabase["Supabase<br/>Postgres + Auth + RLS"]
+
+    IAM["IAM Role<br/>least-privilege"] --> SSM["SSM Parameter Store<br/>SecureString secrets"]
+    SSM -.->|"fetch-secrets.sh"| Next
+
+    Next --> CW["CloudWatch<br/>metrics + logs"]
+    CW --> Alarms["Alarms<br/>CPU / mem / disk"] --> SNS["SNS email"]
+
+    Actions["GitHub Actions<br/>CI/CD"] --> ECR["ECR<br/>Docker images"] -.->|"pull on deploy"| Next
+```
+
+### Production flow
+
+1. **DNS** — Route 53 resolves `hudyat.online` to the CloudFront distribution.
+2. **CDN + TLS** — CloudFront terminates HTTPS (ACM certificate) and caches static assets at the edge.
+3. **Reverse proxy** — EC2 runs Nginx on ports 80/443, proxying to the Next.js container on port 3000.
+4. **Data** — Next.js talks to Supabase (Postgres + Auth + Row-Level Security).
+5. **Secrets** — an IAM role (least-privilege) reads `SecureString` values from SSM Parameter Store at deploy time via `fetch-secrets.sh`; no plaintext `.env` lives on the instance.
+6. **Observability** — the CloudWatch agent ships metrics/logs; alarms on CPU/memory/disk notify via SNS email.
+7. **CI/CD** — GitHub Actions runs lint + typecheck, builds a multi-stage Docker image, pushes to ECR, then SSH-deploys to EC2.
 
 ## Features
 

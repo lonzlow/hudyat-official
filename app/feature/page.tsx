@@ -1,21 +1,13 @@
-import { FeatureRowCard } from "@/components/home/FeatureRowCard"
+import { SectionList } from "@/components/home/SectionList"
 import { getContentsByType } from "@/data/contents"
 
-export const dynamic = "force-dynamic"
+// Cached and refreshed at most once a minute (ISR); new CMS posts appear within 60 s.
+export const revalidate = 60
 
-export const metadata = { title: "Feature" }
+export const metadata = { title: "Feature", alternates: { canonical: "/feature" } }
 
+// shortcut: shows the newest 50 with no paging, because paging via ?page= would make this page dynamic; add /feature/page/[n] routes when a section passes 50 stories.
 export default async function FeaturePage() {
-  const { data: articles } = await getContentsByType(2, { limit: 50 })
-
-  return (
-    <div className="container py-12">
-      <h1 className="font-display text-4xl font-bold">Feature</h1>
-      <div className="mt-8 space-y-6">
-        {articles.map((article, i) => (
-          <FeatureRowCard key={article.id} s={article} index={i} />
-        ))}
-      </div>
-    </div>
-  )
+  const { data: articles } = await getContentsByType(2, { limit: 50, withCount: false })
+  return <SectionList title="Feature" articles={articles} />
 }

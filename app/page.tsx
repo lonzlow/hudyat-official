@@ -1,41 +1,40 @@
 import { HeroCarousel } from "@/components/home/HeroCarousel"
 import { LatestNews } from "@/components/home/LatestNews"
 import { Newsroom } from "@/components/home/Newsroom"
-import { TrendingSection } from "@/components/home/TrendingSection"
 import { CategorySections } from "@/components/home/CategorySections"
-import { FadeInView } from "@/components/home/FadeInView"
-import { getLatestNews } from "@/data/contents"
+import { getAllContents, getLatestNews } from "@/data/contents"
 import { getVideos } from "@/data/videos"
 
-export const dynamic = "force-dynamic"
+// Cached and refreshed at most once a minute (ISR); new CMS posts appear within 60 s.
+export const revalidate = 60
 
 export default async function HomePage() {
-  const [latestNews, videos] = await Promise.all([
-    getLatestNews(9),
+  const [latestNews, latestAll, videos] = await Promise.all([
+    getLatestNews(3),
+    getAllContents(12),
     getVideos(),
   ])
+  // Latest stories from every section, minus what the hero already shows.
+  const heroIds = new Set(latestNews.map((a) => a.id))
+  const latest = latestAll.filter((a) => !heroIds.has(a.id))
+  // Every story appears once per page (also required for the photo morph's unique names).
+  const shownIds = [...heroIds, ...latest.slice(0, 3).map((a) => a.id)]
 
   return (
     <>
-      <HeroCarousel slides={latestNews.slice(0, 3)} />
+      <h1 className="sr-only">Hudyat, the student publication of New Era University</h1>
+      <HeroCarousel slides={latestNews} />
 
-      <FadeInView as="section" delay={100}>
-        <section className="container py-8 md:py-12">
-          <div className="grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-12">
-            <LatestNews items={latestNews} />
-            <div className="space-y-8">
-              <TrendingSection />
-              <Newsroom videos={videos} />
-            </div>
-          </div>
-        </section>
-      </FadeInView>
+      <section className="container py-8 md:py-12">
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] lg:gap-12">
+          <LatestNews items={latest} />
+          <Newsroom videos={videos} />
+        </div>
+      </section>
 
-      <FadeInView as="section" delay={200}>
-        <section className="container pb-16 md:pb-20">
-          <CategorySections />
-        </section>
-      </FadeInView>
+      <section className="container pb-16 md:pb-20">
+        <CategorySections excludeIds={shownIds} />
+      </section>
     </>
   )
 }

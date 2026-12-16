@@ -18,12 +18,13 @@ const quickLinks = [
 
 export const SiteFooter = () => {
   return (
-    <footer className="bg-banner text-banner-foreground mt-16">
+    <footer className="bg-banner text-banner-foreground mt-16 [--ring:0_0%_100%]">
       <div className="container py-12 grid gap-10 md:grid-cols-3">
         <div>
-          <div className="flex items-center gap-3">
-            <Image src="/Hudyat-logo.svg" alt="Hudyat" width={96} height={96} className="h-24 w-auto" />
-            <div>
+          <div className="flex flex-wrap items-center gap-3">
+            <Image src="/hudyat-wordmark.png" alt="" width={238} height={96} className="h-24 w-auto" />
+            {/* Beside the logo while there is room for 6rem; below it only on very narrow phones. */}
+            <div className="min-w-24 flex-1">
               <p className="text-xs uppercase tracking-widest opacity-80">
                 NEU Student Publication
               </p>
@@ -37,12 +38,12 @@ export const SiteFooter = () => {
 
         <div>
           <h2 className="font-display text-lg font-bold mb-4">Quick Links</h2>
-          <ul className="grid grid-cols-2 gap-2 text-sm">
+          <ul className="grid grid-cols-2 gap-x-2 text-sm">
             {quickLinks.map((link) => (
               <li key={link.label}>
                 <Link
                   href={link.href}
-                  className="hover:text-accent transition-colors"
+                  className="inline-block py-1.5 underline-offset-4 hover:underline"
                 >
                   {link.label}
                 </Link>
@@ -57,30 +58,30 @@ export const SiteFooter = () => {
             <a
               href="https://www.facebook.com/share/1GQhBzCrR1/"
               aria-label="Facebook"
-              className="p-2 rounded-full bg-banner-muted hover:bg-accent hover:text-accent-foreground transition-colors"
+              className="flex h-11 w-11 items-center justify-center rounded-full bg-banner-muted hover:bg-banner-foreground hover:text-banner transition-colors"
             >
-              <FaFacebook className="h-4 w-4" />
+              <FaFacebook className="h-4 w-4" aria-hidden />
             </a>
             <a
               href="https://www.instagram.com/neu_hudyat?igsh=MXFud3A1dmExdzJwaQ=="
               aria-label="Instagram"
-              className="p-2 rounded-full bg-banner-muted hover:bg-accent hover:text-accent-foreground transition-colors"
+              className="flex h-11 w-11 items-center justify-center rounded-full bg-banner-muted hover:bg-banner-foreground hover:text-banner transition-colors"
             >
-              <FaInstagram className="h-4 w-4" />
+              <FaInstagram className="h-4 w-4" aria-hidden />
             </a>
             <a
               href="https://youtube.com/@neuhudyat?si=LPaydMfWIfXvngSs"
               aria-label="YouTube"
-              className="p-2 rounded-full bg-banner-muted hover:bg-accent hover:text-accent-foreground transition-colors"
+              className="flex h-11 w-11 items-center justify-center rounded-full bg-banner-muted hover:bg-banner-foreground hover:text-banner transition-colors"
             >
-              <FaYoutube className="h-4 w-4" />
+              <FaYoutube className="h-4 w-4" aria-hidden />
             </a>
             <a
               href="mailto:hudyat@neu.edu.ph"
               aria-label="Email"
-              className="p-2 rounded-full bg-banner-muted hover:bg-accent hover:text-accent-foreground transition-colors"
+              className="flex h-11 w-11 items-center justify-center rounded-full bg-banner-muted hover:bg-banner-foreground hover:text-banner transition-colors"
             >
-              <SiGmail className="h-4 w-4" />
+              <SiGmail className="h-4 w-4" aria-hidden />
             </a>
           </div>
         </div>
@@ -88,10 +89,8 @@ export const SiteFooter = () => {
 
       <div className="border-t border-banner-muted">
         <div className="container py-4 flex flex-col md:flex-row items-center justify-between gap-2 text-xs opacity-80">
-          <p>
-            &copy; {new Date().getFullYear()} Hudyat &middot; The Official Student Publication of New Era
-            University
-          </p>
+          {/* One string: JSX dropped the space after the year when it sat beside an expression. */}
+          <p>{`© ${new Date().getFullYear()} Hudyat · The Official Student Publication of New Era University`}</p>
         </div>
       </div>
     </footer>
