@@ -32,10 +32,13 @@ export const metadata: Metadata = {
     default: SITE_TITLE,
     template: "%s — Hudyat",
   },
-  description: "The official student publication of New Era University. News, features, editorials, opinions, literary works, and sports coverage.",  icons: {
-    icon: "/hudyat-logo.png",
-    shortcut: "/hudyat-logo.png",
-    apple: "/hudyat-logo.png",
+  description: "The official student publication of New Era University. News, features, editorials, opinions, literary works, and sports coverage.",
+  icons: {
+    icon: [
+      { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
+      { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
+    ],
+    apple: "/apple-touch-icon.png",
   },
   openGraph: {
     title: "Hudyat — NEU Student Publication",
