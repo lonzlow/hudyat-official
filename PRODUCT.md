@@ -10,7 +10,7 @@ web
 
 Primary readers are New Era University students, mostly reading on their phones: between classes, or after opening a link shared on social media.
 
-Secondary users are Hudyat's own staff (writers and editors), who publish through the admin CMS at `/admin` (in progress in the `cms-admin` worktree; roles are writer and editor).
+Secondary users are Hudyat's own staff (writers and editors), who publish through the Hudyat CMS, a separate app in its own repository that shares this site's Supabase project.
 
 ## Product Purpose
 
@@ -29,8 +29,8 @@ Hudyat is an independent student voice: editorially independent journalism, writ
 
 ## Capabilities and Constraints
 
-- Next.js 16 App Router, Supabase (Postgres, Auth, RLS), Tailwind 3 and shadcn/ui. Self-hosted on AWS EC2 behind CloudFront and Nginx.
-- Every page is rendered per request (`force-dynamic`).
+- Next.js 16 App Router, Supabase (Postgres, RLS), Tailwind 3 and shadcn/ui. Hosted on Vercel at `hudyat.online`.
+- Most pages are cached and refreshed at most once a minute, so a published story takes about a minute to appear. News, Search and Archive are rendered per request.
 - Light and dark themes (next-themes, class-based).
 - Articles without an author or cover image fall back to "Hudyat Staff" and `/images/home.webp` (the NEU campus with the Hudyat mark).
 
