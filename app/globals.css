@@ -135,22 +135,21 @@
            rounded-sm;
   }
 
-  /* Respect users who prefer reduced motion: keep functionality, drop motion. */
-  @media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-      animation-duration: 0.001ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.001ms !important;
-      scroll-behavior: auto !important;
-    }
-
-    /* Disable hover translates / scales that cause perceived motion */
-    .motion-safe-transform {
-      transform: none !important;
+  /* Baseline keyboard focus for every link and control that doesn't style its own. */
+  :where(a, button, [role="button"], input, select, textarea, summary):focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
   }
-}
+
+  ::selection {
+    background: hsl(var(--primary) / 0.18);
+  }
+
+  /* Dark-mode red is tuned as a button fill (white text on it); as small text on near-black
+     it lands near 4:1. Lift red text only, so links pass 4.5:1 on background and cards. */
+  .dark .text-primary {
+    color: hsl(0 85% 68%);
+  }
 
 @keyframes hudyat-flip {
   0%   { transform: rotateY(0deg); }
@@ -166,4 +165,304 @@
   0%   { width: 0%; }
   100% { width: 100%; }
 }
+}
+
+/* ─── Motion ─────────────────────────────────────────────────────────────────
+   Purposeful motion only: continuity (photo morph), state (progress, toggles),
+   feedback (copy, save). Content is visible in every default state. */
+
+:root {
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Article headline: set in from a mask as the story opens. `backwards` fill keeps it
+   visible if the animation never runs; no opacity, so LCP isn't delayed. */
+@keyframes headline-reveal {
+  from { clip-path: inset(0 -5% 100% -5%); transform: translateY(0.18em); }
+  to   { clip-path: inset(-10% -5% -25% -5%); transform: none; }
+}
+.headline-reveal {
+  animation: headline-reveal 560ms var(--ease-out-expo) backwards;
+}
+
+/* Reading progress: a red line driven by page scroll. JS fallback lives in ReadingProgress.tsx. */
+.reading-progress {
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+@keyframes reading-grow {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+@supports (animation-timeline: scroll()) {
+  .reading-progress {
+    animation: reading-grow linear both;
+    animation-timeline: scroll(root block);
+  }
+}
+
+/* Article body size, scaled by the reader's text-size choice (html[data-text-size]). */
+.article-body {
+  --article-size: 1.125rem;
+  font-size: var(--article-size);
+  line-height: 1.7;
+}
+html[data-text-size="large"] .article-body { --article-size: 1.3rem; }
+html[data-text-size="larger"] .article-body { --article-size: 1.5rem; }
+@media (min-width: 768px) {
+  .article-body { --article-size: 1.25rem; }
+  html[data-text-size="large"] .article-body { --article-size: 1.45rem; }
+  html[data-text-size="larger"] .article-body { --article-size: 1.7rem; }
+}
+
+/* Broadsheet drop cap on the story's first paragraph. */
+.article-body.prose > p:first-of-type::first-letter,
+.drop-cap::first-letter {
+  float: left;
+  font-family: var(--font-playfair), Georgia, serif;
+  font-weight: 700;
+  font-size: 3.6em;
+  line-height: 0.8;
+  margin: 0.08em 0.1em 0 0;
+  color: hsl(var(--foreground));
+}
+
+/* Pull quotes in CMS bodies: display serif, ink rule, no red. */
+.article-body blockquote {
+  font-family: var(--font-playfair), Georgia, serif;
+  font-style: normal;
+  font-weight: 600;
+  font-size: 1.35em;
+  line-height: 1.3;
+  border-left: 3px solid hsl(var(--foreground));
+  padding-left: 1em;
+  color: hsl(var(--foreground));
+}
+
+/* Photo morph: a story's photo travels from its card into the article (React <ViewTransition>). */
+::view-transition-group(.morph) {
+  animation-duration: 380ms;
+  animation-timing-function: var(--ease-out-expo);
+}
+::view-transition-image-pair(.morph) {
+  animation-name: via-blur;
+}
+@keyframes via-blur {
+  30% { filter: blur(2px); }
+}
+/* The header is the fixed reference while content changes. */
+::view-transition-group(site-header) {
+  animation: none;
+  z-index: 100;
+}
+::view-transition-old(site-header) {
+  display: none;
+}
+::view-transition-new(site-header) {
+  animation: none;
+}
+
+/* Latest-headlines ticker: a duplicated list scrolled by half its width, so it loops seamlessly. */
+@keyframes ticker-scroll {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+.ticker-track {
+  animation: ticker-scroll var(--ticker-duration, 60s) linear infinite;
+}
+.ticker:hover .ticker-track,
+.ticker:focus-within .ticker-track,
+.ticker[data-paused] .ticker-track {
+  animation-play-state: paused;
+}
+
+/* Small confirmations: a saved bookmark pops once. */
+@keyframes pop {
+  0%   { transform: scale(1); }
+  40%  { transform: scale(1.25); }
+  100% { transform: scale(1); }
+}
+.animate-pop {
+  animation: pop 260ms var(--ease-out-expo);
+}
+
+/* ─── First-visit intro (homepage only) ──────────────────────────────────────
+   app/layout.tsx sets html[data-intro] before first paint, once per session, on "/" only.
+   The page renders underneath; the curtain holds 220ms, then lifts. Any tap, key or scroll
+   removes it at once. Without data-intro the curtain is display:none. */
+.intro-curtain {
+  display: none;
+}
+html[data-intro] .intro-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  background: hsl(var(--background));
+  pointer-events: none;
+  animation: intro-lift 420ms cubic-bezier(0.32, 0.72, 0, 1) 220ms forwards;
+}
+html[data-intro] .intro-curtain img {
+  animation: intro-mark 300ms var(--ease-out-expo) both;
+}
+.intro-rule {
+  display: block;
+  height: 3px;
+  width: 4rem;
+  border-radius: 9999px;
+  background: hsl(var(--primary));
+  transform-origin: left;
+}
+html[data-intro] .intro-rule {
+  animation: intro-rule 320ms var(--ease-out-expo) 60ms both;
+}
+@keyframes intro-lift {
+  to { transform: translateY(-100%); }
+}
+@keyframes intro-mark {
+  from { opacity: 0; transform: scale(0.96); }
+}
+@keyframes intro-rule {
+  from { transform: scaleX(0); }
+}
+
+/* ─── Theme switch: the new theme grows as a circle from the toggle ─────────
+   SiteHeader adds .theme-reveal for the length of one view transition. Named elements
+   (header, story photos) join the root snapshot so the whole page is revealed at once. */
+html.theme-reveal::view-transition-old(root),
+html.theme-reveal::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html.theme-reveal body * {
+  view-transition-name: none !important;
+}
+
+/* ─── Story cards: press feedback ────────────────────────────────────────── */
+.card-press {
+  transition: transform 120ms ease-out, border-color 200ms ease;
+}
+/* Not when the press is on the card's own bookmark button. */
+.card-press:active:not(:has(button:active)) {
+  transform: scale(0.99);
+}
+
+/* ─── Card photos: fade in when they finish loading ──────────────────────────
+   CardPhoto marks only images still loading after hydration, so server-painted
+   photos never disappear. */
+.photo-fade {
+  transition: opacity 250ms ease-out, transform 500ms ease-out;
+}
+.photo-fade[data-loading] {
+  opacity: 0;
+}
+
+/* ─── Section rule: the gold bar draws in as the heading scrolls into view ──
+   Scroll-driven, so it needs no script; browsers without view timelines show it drawn. */
+@supports (animation-timeline: view()) {
+  .rule-draw {
+    transform-origin: left;
+    animation: rule-draw linear both;
+    animation-timeline: view();
+    animation-range: entry 20% cover 35%;
+  }
+}
+@keyframes rule-draw {
+  from { transform: scaleX(0); }
+}
+
+/* ─── Archive year chips: the red pill slides to the chosen year ─────────── */
+.year-pill {
+  transition: transform 260ms var(--ease-out-expo), width 260ms var(--ease-out-expo),
+    height 260ms var(--ease-out-expo);
+}
+
+/* ─── Reduced motion ─────────────────────────────────────────────────────────
+   Fewer, gentler animations, not none: movement and scale go, opacity and colour
+   feedback stay so state changes remain legible. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  /* tailwindcss-animate enter/exit (sheet, dialog, menu): fade only. */
+  *,
+  *::before,
+  *::after {
+    --tw-enter-translate-x: 0 !important;
+    --tw-enter-translate-y: 0 !important;
+    --tw-enter-scale: 1 !important;
+    --tw-enter-rotate: 0 !important;
+    --tw-exit-translate-x: 0 !important;
+    --tw-exit-translate-y: 0 !important;
+    --tw-exit-scale: 1 !important;
+    --tw-exit-rotate: 0 !important;
+  }
+
+  @keyframes heroFadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+  @keyframes fade-in-up {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+  @keyframes headline-reveal {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+  .headline-reveal {
+    animation-duration: 150ms;
+    animation-timing-function: linear;
+  }
+
+  /* The spinning loading logo stays still. */
+  [style*="hudyat-flip"] {
+    animation: none !important;
+  }
+
+  .animate-pop {
+    animation: none;
+  }
+
+  /* No marquee: the ticker becomes a still row the reader can scroll. */
+  .ticker-track {
+    animation: none;
+  }
+  .ticker-viewport {
+    overflow-x: auto;
+  }
+  .ticker-clone {
+    display: none;
+  }
+
+  /* Photo morph and the page enter animation (app/template.tsx): no travel, the fade stays. */
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+  }
+
+  /* Intro curtain fades instead of lifting; pressed cards, the section rule and the
+     archive pill stay still. (The theme reveal is skipped in SiteHeader.) */
+  html[data-intro] .intro-curtain {
+    animation: intro-fade 150ms ease 220ms forwards;
+  }
+  html[data-intro] .intro-curtain img,
+  html[data-intro] .intro-rule,
+  .rule-draw {
+    animation: none;
+  }
+  .card-press:active:not(:has(button:active)) {
+    transform: none;
+  }
+  .year-pill {
+    transition: none;
+  }
+}
+
+@keyframes intro-fade {
+  to { opacity: 0; }
 }

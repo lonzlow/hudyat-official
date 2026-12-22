@@ -18,7 +18,7 @@ export async function TagBadges({ contentId }: TagBadgesProps) {
         <Link
           key={tag.tag_id}
           href={`/tag/${tag.slug}`}
-          className="inline-block px-3 py-1 text-xs font-semibold rounded-full bg-muted text-muted-foreground hover:bg-primary hover:text-primary-foreground transition-colors"
+          className="inline-flex min-h-11 items-center px-4 text-sm font-semibold rounded-full bg-muted text-muted-foreground hover:bg-primary hover:text-primary-foreground transition-colors"
         >
           #{tag.name}
         </Link>

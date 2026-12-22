@@ -1,15 +1,25 @@
 import { notFound } from 'next/navigation'
-import Image from 'next/image'
+import { StoryTile } from '@/components/article/StoryTile'
 import Link from 'next/link'
 import { getTagBySlug, getArticlesByTag, getAllTags } from '@/data/tags'
 
-export const dynamic = "force-dynamic"
+// Cached and refreshed at most once a minute (ISR); new CMS posts appear within 60 s.
+export const revalidate = 60
+
+// No paths at build time; each tag page is rendered on its first visit, then cached.
+export async function generateStaticParams() {
+  return []
+}
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
   const tag = await getTagBySlug(slug)
   if (!tag) return { title: 'Tag Not Found' }
-  return { title: `#${tag.name}`, description: `Articles tagged with ${tag.name}` }
+  return {
+    title: `#${tag.name}`,
+    description: `Articles tagged with ${tag.name}`,
+    alternates: { canonical: `/tag/${tag.slug}` },
+  }
 }
 
 export default async function TagPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -35,7 +45,7 @@ export default async function TagPage({ params }: { params: Promise<{ slug: stri
             key={t.tag_id}
             href={`/tag/${t.slug}`}
             className={`px-3 py-1.5 rounded-full text-sm font-semibold transition-colors ${
-              t.slug === slug
+              t.slug === tag.slug
                 ? 'bg-primary text-primary-foreground'
                 : 'bg-muted text-muted-foreground hover:bg-muted/80'
             }`}
@@ -45,49 +55,9 @@ export default async function TagPage({ params }: { params: Promise<{ slug: stri
         ))}
       </div>
 
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-x-6 gap-y-10 md:grid-cols-2 lg:grid-cols-3">
         {articles.map((article) => (
-          <Link
-            key={article.id}
-            href={`/article/${article.slug}`}
-            className="group"
-          >
-            <article className="space-y-3">
-              <div className="relative aspect-video w-full overflow-hidden rounded-lg bg-muted">
-                {article.image ? (
-                  <Image
-                    src={article.image}
-                    alt={article.title}
-                    fill
-                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                    className="object-cover transition-transform duration-500 group-hover:scale-105"
-                    unoptimized
-                  />
-                ) : (
-                  <div className="flex items-center justify-center h-full">
-                    <Image
-                      src="/Hudyat-logo.svg"
-                      alt=""
-                      width={48}
-                      height={48}
-                      className="opacity-50"
-                    />
-                  </div>
-                )}
-              </div>
-              <h2 className="font-display text-lg font-bold leading-tight group-hover:text-foreground/80 transition-colors line-clamp-2">
-                {article.title}
-              </h2>
-              {article.excerpt && (
-                <p className="text-sm text-muted-foreground line-clamp-2">
-                  {article.excerpt}
-                </p>
-              )}
-              <p className="text-xs font-semibold text-muted-foreground">
-                {article.author}
-              </p>
-            </article>
-          </Link>
+          <StoryTile key={article.id} story={article} showSection />
         ))}
       </div>
     </div>

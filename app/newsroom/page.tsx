@@ -1,7 +1,8 @@
 import { YouTubeFacade } from "@/components/media/YouTubeFacade"
 import { getVideos, type NormalizedVideo } from "@/data/videos"
 
-export const dynamic = "force-dynamic"
+// Cached and refreshed at most once a minute (ISR); new CMS posts appear within 60 s.
+export const revalidate = 60
 
 export const metadata = { title: "Newsroom" }
 

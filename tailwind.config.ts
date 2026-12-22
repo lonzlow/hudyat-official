@@ -8,8 +8,8 @@ export default {
     container: {
       center: true,
       padding: {
-        DEFAULT: "0.5rem",
-        sm: "0.75rem",
+        DEFAULT: "1rem",
+        sm: "1.5rem",
       },
       screens: {
         "2xl": "1400px",
@@ -82,6 +82,7 @@ export default {
       fontFamily: {
         display: ['var(--font-playfair)', 'Georgia', 'serif'],
         sans: ['var(--font-inter)', 'system-ui', 'sans-serif'],
+        mono: ['var(--font-mono)', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
       },
       borderRadius: {
         lg: "var(--radius)",
@@ -117,9 +118,10 @@ export default {
           "0%": { opacity: "0", transform: "translateX(24px)" },
           "100%": { opacity: "1", transform: "translateX(0)" },
         },
+        // Transform, not width: the fill runs on the compositor instead of re-laying out every frame.
         "hero-progress": {
-          "0%": { width: "0%" },
-          "100%": { width: "100%" },
+          "0%": { transform: "scaleX(0)" },
+          "100%": { transform: "scaleX(1)" },
         },
       },
       animation: {

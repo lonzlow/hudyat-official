@@ -1,6 +1,7 @@
 import 'server-only'
 import { createServerClient } from '@/lib/supabase/server'
 import { extractYouTubeId } from '@/lib/youtube'
+import { orThrow } from './contents'
 
 export interface NormalizedVideo {
   id: string
@@ -8,12 +9,15 @@ export interface NormalizedVideo {
   title: string
 }
 
-export async function getVideos(): Promise<NormalizedVideo[]> {
+export async function getVideos(limit = 50): Promise<NormalizedVideo[]> {
   const supabase = createServerClient()
-  const { data } = await supabase
-    .from('videos')
-    .select('*')
-    .order('video_id', { ascending: false })
+  const data = orThrow(
+    await supabase
+      .from('videos')
+      .select('video_id, video_name, video_link')
+      .order('video_id', { ascending: false })
+      .limit(limit)
+  )
 
   return (data || []).map((v) => ({
     id: v.video_id.toString(),

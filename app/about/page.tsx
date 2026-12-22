@@ -1,6 +1,6 @@
-"use client"
+import Image from "next/image"
 
-import { useState } from "react"
+export const metadata = { title: "About", alternates: { canonical: "/about" } }
 
 function FadeUp({
   children,
@@ -22,18 +22,17 @@ function FadeUp({
 }
 
 export default function AboutPage() {
-  const [titleHovered, setTitleHovered] = useState(false)
-  const [missionHovered, setMissionHovered] = useState(false)
-  const [visionHovered, setVisionHovered] = useState(false)
-
   return (
     <>
       {/* ── Hero Banner ── */}
       <div className="w-full h-72 sm:h-80 md:h-96 relative bg-primary overflow-hidden">
-        <img
+        <Image
           src="/images/hudyat_staff.png"
           alt="Hudyat Staff"
-          className="w-full h-full object-cover object-center"
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover object-center"
         />
         <div className="absolute inset-0 bg-gradient-to-r from-black/20 via-black/55 to-black/85" />
 
@@ -46,9 +45,11 @@ export default function AboutPage() {
             className="flex-shrink-0 hidden sm:block"
             style={{ animation: "heroFadeIn 0.8s ease 0.1s both" }}
           >
-            <img
-              src="/Hudyat-logo.svg"
+            <Image
+              src="/hudyat-wordmark.png"
               alt="Hudyat Logo"
+              width={356}
+              height={144}
               className="h-20 sm:h-24 md:h-28 lg:h-36 w-auto"
             />
           </div>
@@ -61,21 +62,12 @@ export default function AboutPage() {
             style={{ animation: "heroFadeIn 0.8s ease 0.25s both" }}
           >
             <div
-              className="cursor-default mb-3"
-              onMouseEnter={() => setTitleHovered(true)}
-              onMouseLeave={() => setTitleHovered(false)}
+              className="group cursor-default mb-3"
             >
-              <h2 className="text-white text-2xl sm:text-3xl md:text-4xl font-bold italic mb-1.5">
+              <h1 className="text-white text-2xl sm:text-3xl md:text-4xl font-bold italic mb-1.5">
                 About Hudyat
-              </h2>
-              <div
-                style={{
-                  height: "2px",
-                  background: "hsl(var(--hudyat-gold))",
-                  width: titleHovered ? "100%" : "2rem",
-                  transition: "width 0.4s ease",
-                }}
-              />
+              </h1>
+              <div className="h-0.5 w-8 bg-hudyat-gold transition-[width] duration-[400ms] ease-[ease] group-hover:w-full" />
             </div>
             <p className="text-white/85 text-xs sm:text-sm lg:text-base leading-relaxed text-justify">
               Hudyat is the official student publication of New Era University.
@@ -124,21 +116,12 @@ export default function AboutPage() {
             {/* Mission */}
             <FadeUp delay={550} className="lg:pr-16">
               <div
-                onMouseEnter={() => setMissionHovered(true)}
-                onMouseLeave={() => setMissionHovered(false)}
-                className="cursor-default mb-4"
+                className="group cursor-default mb-4"
               >
-                <h3 className="text-xl sm:text-2xl lg:text-3xl font-bold text-foreground mb-1.5">
+                <h2 className="text-xl sm:text-2xl lg:text-3xl font-bold text-foreground mb-1.5">
                   Mission
-                </h3>
-                <div
-                  style={{
-                    height: "2px",
-                    background: "hsl(var(--primary))",
-                    width: missionHovered ? "100%" : "2rem",
-                    transition: "width 0.4s ease",
-                  }}
-                />
+                </h2>
+                <div className="h-0.5 w-8 bg-primary transition-[width] duration-[400ms] ease-[ease] group-hover:w-full" />
               </div>
               <div className="space-y-3 text-sm sm:text-base leading-relaxed text-muted-foreground text-justify">
                 <p>
@@ -160,21 +143,12 @@ export default function AboutPage() {
             {/* Vision */}
             <FadeUp delay={700} className="lg:pl-16">
               <div
-                onMouseEnter={() => setVisionHovered(true)}
-                onMouseLeave={() => setVisionHovered(false)}
-                className="cursor-default mb-4"
+                className="group cursor-default mb-4"
               >
-                <h3 className="text-xl sm:text-2xl lg:text-3xl font-bold text-foreground mb-1.5">
+                <h2 className="text-xl sm:text-2xl lg:text-3xl font-bold text-foreground mb-1.5">
                   Vision
-                </h3>
-                <div
-                  style={{
-                    height: "2px",
-                    background: "hsl(var(--secondary))",
-                    width: visionHovered ? "100%" : "2rem",
-                    transition: "width 0.4s ease",
-                  }}
-                />
+                </h2>
+                <div className="h-0.5 w-8 bg-secondary transition-[width] duration-[400ms] ease-[ease] group-hover:w-full" />
               </div>
               <div className="space-y-3 text-sm sm:text-base leading-relaxed text-muted-foreground text-justify">
                 <p>

@@ -4,10 +4,15 @@ import { useEffect } from "react";
 
 export function ViewTracker({ contentId }: { contentId: string | number }) {
   useEffect(() => {
-    const tracked = sessionStorage.getItem(`viewed_${contentId}`)
+    // Storage can be blocked; then the dedupe is skipped and the view is still sent.
+    let tracked = false
+    try {
+      tracked = sessionStorage.getItem(`viewed_${contentId}`) !== null
+      if (!tracked) sessionStorage.setItem(`viewed_${contentId}`, '1')
+    } catch {
+      // blocked storage: fall through
+    }
     if (tracked) return
-
-    sessionStorage.setItem(`viewed_${contentId}`, '1')
 
     fetch('/api/track-view', {
       method: 'POST',

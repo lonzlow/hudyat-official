@@ -1,10 +1,11 @@
-name: Docker Image CI
+name: CI
 
 on:
   push:
     branches: [ "master" ]
   pull_request:
     branches: [ "master" ]
+  workflow_dispatch: 
 
 jobs:
 
@@ -22,6 +23,8 @@ jobs:
       run: npm run lint
     - name: Typecheck
       run: npx tsc --noEmit
+    - name: Test
+      run: npm test
 
   build-and-push:
     if: github.event_name == 'push'
@@ -60,6 +63,8 @@ jobs:
     if: github.event_name == 'push'
     needs: build-and-push
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - name: SSH deploy
         uses: appleboy/ssh-action@v1
