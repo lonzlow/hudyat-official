@@ -45,7 +45,7 @@ export default async function TagPage({ params }: { params: Promise<{ slug: stri
             key={t.tag_id}
             href={`/tag/${t.slug}`}
             className={`px-3 py-1.5 rounded-full text-sm font-semibold transition-colors ${
-              t.slug === slug
+              t.slug === tag.slug
                 ? 'bg-primary text-primary-foreground'
                 : 'bg-muted text-muted-foreground hover:bg-muted/80'
             }`}

@@ -5,6 +5,7 @@ import { createServerClient } from '@/lib/supabase/server'
 import { escapeLike } from '@/lib/escape-like'
 import { PLACEHOLDER_IMAGE } from '@/lib/images'
 import { readingMinutes } from '@/lib/reading'
+import { decodeSlug } from '@/lib/slug'
 import type { Database } from '@/types/supabase'
 
 type ContentRow = Database['public']['Tables']['contents']['Row'] & {
@@ -110,7 +111,7 @@ export async function getContentsByType(
 export const getContentBySlug = cache(async (slug: string): Promise<NormalizedContentFull | null> => {
   const supabase = createServerClient()
   const data = orThrow(
-    await supabase.from('contents').select(FULL_SELECT).eq('slug', slug).maybeSingle()
+    await supabase.from('contents').select(FULL_SELECT).eq('slug', decodeSlug(slug)).maybeSingle()
   )
 
   if (!data) return null

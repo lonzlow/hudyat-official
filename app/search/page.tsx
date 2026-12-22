@@ -25,9 +25,10 @@ export const metadata: Metadata = {
 export default async function SearchPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string }>
+  searchParams: Promise<{ q?: string | string[] }>
 }) {
-  const { q } = await searchParams
+  // "?q=a&q=b" arrives as a list; the first one counts.
+  const q = [(await searchParams).q].flat()[0]
 
   const query = q?.trim().slice(0, 100) ?? ""
 

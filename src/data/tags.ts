@@ -1,6 +1,7 @@
 import 'server-only'
 import { cache } from 'react'
 import { createServerClient } from '@/lib/supabase/server'
+import { decodeSlug } from '@/lib/slug'
 import { DEFAULT_SELECT, NEWEST_FIRST, mapRow, orThrow, type NormalizedContent } from './contents'
 
 export interface Tag {
@@ -44,7 +45,7 @@ export async function getAllTags(): Promise<Tag[]> {
 export const getTagBySlug = cache(async (slug: string): Promise<Tag | null> => {
   const supabase = createServerClient()
   const data = tagRows(
-    await (supabase as any).from('tags').select('tag_id, name, slug').eq('slug', slug).maybeSingle()
+    await (supabase as any).from('tags').select('tag_id, name, slug').eq('slug', decodeSlug(slug)).maybeSingle()
   )
   return data as Tag | null
 })

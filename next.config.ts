@@ -3,10 +3,6 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   output: "standalone",
   poweredByHeader: false,
-  experimental: {
-    // React <ViewTransition>: a story's photo morphs from its card into the article.
-    viewTransition: true,
-  },
   // The share-card route reads these TTFs from disk; standalone output must carry them.
   outputFileTracingIncludes: {
     "/article/[slug]/opengraph-image": ["./assets/fonts/*.ttf", "./public/hudyat-wordmark.png"],

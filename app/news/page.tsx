@@ -1,3 +1,4 @@
+import Link from "next/link"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { getContentsByType } from "@/data/contents"
@@ -11,9 +12,11 @@ export const metadata = { title: "News" }
 export default async function NewsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; page?: string }>
+  searchParams: Promise<{ q?: string | string[]; page?: string }>
 }) {
-  const { q, page } = await searchParams
+  const { q: rawQ, page } = await searchParams
+  // "?q=a&q=b" arrives as a list; the first one counts.
+  const q = [rawQ].flat()[0]
   const currentPage = parsePage(page)
   const pageSize = 9
 
@@ -40,7 +43,18 @@ export default async function NewsPage({
           <StoryTile key={article.id} story={article} />
         ))}
       </div>
-      {articles.length === 0 && (
+      {articles.length === 0 && currentPage > 1 && (
+        <p className="mt-12 text-center text-muted-foreground">
+          There is no page {currentPage}.{" "}
+          <Link
+            href={q ? `/news?q=${encodeURIComponent(q)}` : "/news"}
+            className="text-primary underline underline-offset-4"
+          >
+            Go to the first page
+          </Link>
+        </p>
+      )}
+      {articles.length === 0 && currentPage === 1 && (
         <p className="mt-12 text-center text-muted-foreground">
           {q ? `No news stories match “${q}”.` : "No news stories yet."}
         </p>
