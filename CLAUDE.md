@@ -12,8 +12,6 @@ npm run start               # serve the production build
 npm run lint                # ESLint (eslint.config.mjs; many rules are warnings, not errors)
 npx tsc --noEmit            # typecheck; CI runs this alongside lint
 npm run gen:types           # regenerate src/types/supabase.ts (needs the Supabase CLI)
-```
-
 npm test                    # one check of the article HTML cleaner (scripts/sanitize-body.test.ts); CI runs it
 npm run test:e2e            # reader scenarios in Chrome against the local build (build first); BASE_URL=... tests a deployed site; not in CI
 ```
@@ -23,7 +21,7 @@ Verification is lint + typecheck + test + build.
 ## Environment
 
 - `.env.local` (local) needs `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`. `src/lib/supabase/server.ts` reads them with `!` assertions, so a missing value fails at runtime, not at build time.
-- `NEXT_PUBLIC_*` values are inlined at build time. In Docker they are build args sourced from GitHub secrets, so changing them requires a rebuild.
+- `NEXT_PUBLIC_*` values are inlined at build time. Changing one in Vercel takes effect only after a redeploy.
 - Production env vars are set in the Vercel project settings. Do not commit `.env*`.
 
 ## Architecture
