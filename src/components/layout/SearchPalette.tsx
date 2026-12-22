@@ -39,6 +39,7 @@ export const SearchPalette = ({
   const [q, setQ] = useState("");
   const [results, setResults] = useState<SearchResult[]>([]);
   const [loading, setLoading] = useState(false);
+  const [failed, setFailed] = useState(false);
   const query = q.trim();
 
   useEffect(() => {
@@ -49,6 +50,7 @@ export const SearchPalette = ({
     }
     const controller = new AbortController();
     setLoading(true);
+    setFailed(false);
     const timer = window.setTimeout(async () => {
       try {
         const res = await fetch(`/api/search?q=${encodeURIComponent(query)}`, { signal: controller.signal });
@@ -58,6 +60,7 @@ export const SearchPalette = ({
         if (controller.signal.aborted) return;
         console.error("Search error:", error);
         setResults([]);
+        setFailed(true);
       } finally {
         if (!controller.signal.aborted) setLoading(false);
       }
@@ -111,7 +114,11 @@ export const SearchPalette = ({
 
               {query && !loading && results.length === 0 && (
                 <p className="px-4 py-6 text-sm text-muted-foreground" role="status">
-                  No stories match &ldquo;{query}&rdquo;. Try fewer or different words.
+                  {failed ? (
+                    "Search isn't working right now. Please try again in a moment."
+                  ) : (
+                    <>No stories match &ldquo;{query}&rdquo;. Try fewer or different words.</>
+                  )}
                 </p>
               )}
 

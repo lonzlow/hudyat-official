@@ -15,6 +15,7 @@ npm run gen:types           # regenerate src/types/supabase.ts (needs the Supaba
 ```
 
 npm test                    # one check of the article HTML cleaner (scripts/sanitize-body.test.ts); CI runs it
+npm run test:e2e            # reader scenarios in Chrome against the local build (build first); BASE_URL=... tests a deployed site; not in CI
 ```
 
 Verification is lint + typecheck + test + build.
@@ -39,7 +40,7 @@ Verification is lint + typecheck + test + build.
 
 **View tracking.** `ViewTracker` (client component on article pages) POSTs to `app/api/track-view`, which calls `recordView`. The client dedupes per session via `sessionStorage` (`viewed_<id>`).
 
-**Layout.** `app/layout.tsx` wraps the app in `ThemeProvider` (next-themes, class-based dark mode), `TooltipProvider`, and the `Shell` layout (header, date strip, footer, and `RouteTrail`, which records in-site visits so "Go Back" never leaves the site). Page changes fade in through `app/template.tsx`. Routes live in `app/<section>/`, and most section pages follow the same pattern: a server page calling `src/data` functions, with a `loading.tsx` or skeleton in `src/components/feedback/`.
+**Layout.** `app/layout.tsx` wraps the app in `ThemeProvider` (next-themes, class-based dark mode), `TooltipProvider`, and the `Shell` layout (header, date strip, footer, and `RouteTrail`, which records in-site visits so "Go Back" never leaves the site). Page changes fade in through `app/template.tsx`. Routes live in `app/<section>/`, and most section pages follow the same pattern: a server page calling `src/data` functions, with a `loading.tsx` on the per-request ones (`news`, `search`, `archive`). Don't add a `loading.tsx` at the root or above a page that calls `notFound()`: streaming starts first, so missing pages answer 200 instead of 404.
 
 **Components.** `src/components/ui/` is shadcn/ui (config in `components.json`). Domain components sit beside it in `article/`, `home/`, `layout/`, `media/`, and `feedback/`.
 
